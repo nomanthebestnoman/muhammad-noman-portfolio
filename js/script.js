@@ -493,6 +493,11 @@ function initContactForm() {
     if (isValid) {
       const phone = document.getElementById('phone');
       const plan = document.getElementById('plan');
+      const websiteType = document.getElementById('website-type');
+      const purpose = document.getElementById('purpose');
+      const designStyle = document.getElementById('design-style');
+      const pages = document.getElementById('pages');
+      const deadline = document.getElementById('deadline');
       const subjectText = subject && subject.value.trim() ? subject.value.trim() : 'Portfolio Website Inquiry';
       const submitBtn = contactForm.querySelector('button[type="submit"]');
       const originalText = submitBtn.innerHTML;
@@ -506,6 +511,11 @@ function initContactForm() {
           'Email': email.value.trim(),
           'Phone': phone && phone.value.trim() ? phone.value.trim() : 'Not provided',
           'Chosen Plan': plan ? plan.value : 'Not sure yet',
+          'What they want made': websiteType ? websiteType.value : '',
+          'What it is for': purpose ? purpose.value.trim() : '',
+          'How it should look': designStyle && designStyle.value.trim() ? designStyle.value.trim() : 'Not provided',
+          'Number of pages': pages && pages.value.trim() ? pages.value.trim() : 'Not provided',
+          'When they need it': deadline && deadline.value.trim() ? deadline.value.trim() : 'Not provided',
           'Subject / Service Needed': subjectText,
           'Message': message.value.trim(),
           '_subject': 'Portfolio message: ' + subjectText,

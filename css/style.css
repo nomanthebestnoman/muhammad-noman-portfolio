@@ -2157,3 +2157,16 @@ select {
   }
 }
 
+/* Show the full portrait image without clipping its built-in text. */
+.avatar-wrapper {
+  border-radius: 24px;
+  animation: none;
+  overflow: hidden;
+}
+
+.avatar-img {
+  object-fit: contain;
+  object-position: center;
+  background: #0b1120;
+}
+

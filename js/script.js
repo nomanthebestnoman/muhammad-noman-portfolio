@@ -454,6 +454,10 @@ function initFaqAccordion() {
 function initContactForm() {
   const contactForm = document.getElementById('contact-form');
   if (!contactForm) return;
+  const planSelect = document.getElementById('plan');
+  const requestedPlan = new URLSearchParams(window.location.search).get('plan');
+  const planValues = { basic: 'Basic Plan ($50)', standard: 'Standard Plan ($70)', premium: 'Premium Plan ($100)' };
+  if (planSelect && planValues[requestedPlan]) planSelect.value = planValues[requestedPlan];
 
   contactForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -487,17 +491,24 @@ function initContactForm() {
     }
 
     if (isValid) {
-      const submitBtn = contactForm.querySelector('button[type="submit"]');
-      const originalText = submitBtn.innerHTML;
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending Message...';
-
-      setTimeout(() => {
-        showToast('Message sent successfully! Muhammad Noman will respond soon.', 'success');
-        contactForm.reset();
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalText;
-      }, 1500);
+      const phone = document.getElementById('phone');
+      const plan = document.getElementById('plan');
+      const subjectText = subject && subject.value.trim() ? subject.value.trim() : 'Portfolio Website Inquiry';
+      const body = [
+        'Name: ' + name.value.trim(),
+        'Email: ' + email.value.trim(),
+        'Phone: ' + (phone && phone.value.trim() ? phone.value.trim() : 'Not provided'),
+        'Chosen Plan: ' + (plan ? plan.value : 'Not sure yet'),
+        'Subject / Service Needed: ' + subjectText,
+        '',
+        'Message:',
+        message.value.trim()
+      ].join('\n');
+      const mailto = 'mailto:nomanthebestnoman6@gmail.com'
+        + '?subject=' + encodeURIComponent(subjectText)
+        + '&body=' + encodeURIComponent(body);
+      showToast('Your email app will open. Please press Send there to deliver your message.', 'success');
+      window.location.href = mailto;
     }
   });
 

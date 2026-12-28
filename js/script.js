@@ -518,7 +518,7 @@ function initContactForm() {
           'When they need it': deadline && deadline.value.trim() ? deadline.value.trim() : 'Not provided',
           'Subject / Service Needed': subjectText,
           'Message': message.value.trim(),
-          '_subject': 'Portfolio message: ' + subjectText,
+          '_subject': 'Client: ' + name.value.trim() + ' - ' + subjectText,
           '_template': 'table',
           '_captcha': 'false'
         })

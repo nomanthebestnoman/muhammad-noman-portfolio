@@ -19,6 +19,7 @@
 
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="preload" as="image" href="images/about.jpg" fetchpriority="high">
 </head>
 <body>
 
@@ -91,7 +92,7 @@
     <div class="container">
       <div class="about-grid">
         <div class="about-image-wrapper reveal">
-          <img src="images/about.jpg" alt="Muhammad Noman Profile" class="about-img">
+          <img src="images/about.jpg" alt="Muhammad Noman Profile" class="about-img" width="720" height="720" loading="eager" fetchpriority="high" decoding="async">
         </div>
 
         <div class="about-bio reveal">

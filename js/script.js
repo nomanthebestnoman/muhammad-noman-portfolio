@@ -458,6 +458,32 @@ function initContactForm() {
   const requestedPlan = new URLSearchParams(window.location.search).get('plan');
   const planValues = { basic: 'Basic Plan ($50)', standard: 'Standard Plan ($70)', premium: 'Premium Plan ($100)' };
   if (planSelect && planValues[requestedPlan]) planSelect.value = planValues[requestedPlan];
+  const pagesSelect = document.getElementById('pages');
+  function updatePagesOptions() {
+    if (!pagesSelect || !planSelect) return;
+    const plan = planSelect.value;
+    let options = [];
+    if (plan.indexOf('Basic') === 0) options = [1];
+    else if (plan.indexOf('Standard') === 0) options = [1, 2, 3, 4, 5];
+    else if (plan.indexOf('Premium') === 0) options = [8, 9, 10];
+    else options = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    const current = pagesSelect.value;
+    pagesSelect.innerHTML = '';
+    if (plan.indexOf('Not sure') === 0) {
+      const opt = document.createElement('option');
+      opt.value = 'Not sure'; opt.textContent = 'Not sure';
+      pagesSelect.appendChild(opt);
+    }
+    options.forEach((n) => {
+      const opt = document.createElement('option');
+      opt.value = n + (n === 1 ? ' page' : ' pages');
+      opt.textContent = opt.value;
+      pagesSelect.appendChild(opt);
+    });
+    if ([...pagesSelect.options].some((o) => o.value === current)) pagesSelect.value = current;
+  }
+  if (planSelect) planSelect.addEventListener('change', updatePagesOptions);
+  updatePagesOptions();
 
   contactForm.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -523,6 +549,7 @@ function initContactForm() {
           '_captcha': 'false'
         })
       }).then((response) => response.json()).then((data) => {
+        if (String(data && data.success) === 'false') throw new Error('send failed');
         const text = String((data && data.message) || '');
         if (text.toLowerCase().includes('activation')) {
           showToast('Message received. The form needs one-time activation from the email inbox.', 'success');
@@ -531,7 +558,21 @@ function initContactForm() {
         }
         contactForm.reset();
       }).catch(() => {
-        showToast('Message could not be sent. Please try again.', 'error');
+        const lines = [
+          'Name: ' + name.value.trim(),
+          'Email: ' + email.value.trim(),
+          'Phone: ' + (phone && phone.value.trim() ? phone.value.trim() : 'Not provided'),
+          'Chosen Plan: ' + (plan ? plan.value : 'Not sure yet'),
+          'What they want made: ' + (websiteType ? websiteType.value : ''),
+          'What it is for: ' + (purpose ? purpose.value.trim() : ''),
+          'How it should look: ' + (designStyle && designStyle.value.trim() ? designStyle.value.trim() : 'Not provided'),
+          'Number of pages: ' + (pages ? pages.value : 'Not provided'),
+          'When they need it: ' + (deadline && deadline.value.trim() ? deadline.value.trim() : 'Not provided'),
+          '',
+          message.value.trim()
+        ];
+        showToast('Opening your email app - please press Send there to deliver your message.', 'success');
+        window.location.href = 'mailto:nomanthebestnoman6@gmail.com?subject=' + encodeURIComponent('Client: ' + name.value.trim() + ' - ' + subjectText) + '&body=' + encodeURIComponent(lines.join('\n'));
       }).finally(() => {
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;

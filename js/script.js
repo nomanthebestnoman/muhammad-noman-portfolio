@@ -529,10 +529,14 @@ function initContactForm() {
       const originalText = submitBtn.innerHTML;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending Message...';
-      fetch('https://formsubmit.co/ajax/nomanthebestnoman6@gmail.com', {
+      fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
+          'access_key': '65d038d2-abec-40e1-aa01-a0b612c29408',
+          'subject': 'Client: ' + name.value.trim() + ' - ' + subjectText,
+          'from_name': 'Portfolio Contact Form',
+          'replyto': email.value.trim(),
           'Name': name.value.trim(),
           'Email': email.value.trim(),
           'Phone': phone && phone.value.trim() ? phone.value.trim() : 'Not provided',
@@ -543,18 +547,15 @@ function initContactForm() {
           'Number of pages': pages && pages.value.trim() ? pages.value.trim() : 'Not provided',
           'When they need it': deadline && deadline.value.trim() ? deadline.value.trim() : 'Not provided',
           'Subject / Service Needed': subjectText,
-          'Message': message.value.trim(),
-          '_subject': 'Client: ' + name.value.trim() + ' - ' + subjectText,
-          '_template': 'table',
-          '_captcha': 'false'
+          'Message': message.value.trim()
         })
       }).then((response) => response.json()).then((data) => {
-        if (String(data && data.success) === 'false') throw new Error('send failed');
+        if (!data || data.success !== true) throw new Error('send failed');
         const text = String((data && data.message) || '');
         if (text.toLowerCase().includes('activation')) {
           showToast('Message received. The form needs one-time activation from the email inbox.', 'success');
         } else {
-          showToast('Message sent successfully! Muhammad Noman will respond soon.', 'success');
+          showToast('Form submitted successfully! Muhammad Noman will respond soon.', 'success');
         }
         contactForm.reset();
       }).catch(() => {

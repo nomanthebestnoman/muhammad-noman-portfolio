@@ -485,6 +485,33 @@ function initContactForm() {
   if (planSelect) planSelect.addEventListener('change', updatePagesOptions);
   updatePagesOptions();
 
+
+  function celebrate() {
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999';
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+    const colors = ['#22d3ee','#a78bfa','#f472b6','#facc15','#34d399','#fb923c'];
+    const pieces = Array.from({length: 140}, () => ({
+      x: Math.random()*canvas.width, y: -20 - Math.random()*canvas.height*0.4,
+      w: 6+Math.random()*7, h: 8+Math.random()*10,
+      vy: 2.2+Math.random()*3.2, vx: -1.4+Math.random()*2.8,
+      rot: Math.random()*Math.PI, vr: -0.12+Math.random()*0.24,
+      color: colors[Math.floor(Math.random()*colors.length)]
+    }));
+    const start = performance.now();
+    (function frame(now) {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+      });
+      if (now - start < 3200) requestAnimationFrame(frame); else canvas.remove();
+    })(start);
+  }
+
   contactForm.addEventListener('submit', (e) => {
     e.preventDefault();
 
@@ -556,6 +583,7 @@ function initContactForm() {
           showToast('Message received. The form needs one-time activation from the email inbox.', 'success');
         } else {
           showToast('Form submitted successfully! Muhammad Noman will respond soon.', 'success');
+          celebrate();
         }
         contactForm.reset();
       }).catch(() => {
